@@ -1,0 +1,67 @@
+name: release
+
+# One workflow for the whole loop: every push and pull request runs the tests and the release
+# audit, and a tag builds the zip and publishes it with the four assets an install needs.
+#
+# The audit is the same one a person runs on this machine (`python tools\audit.py --release`),
+# so "it passes here" and "it passes on a runner" are the same sentence.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: tests
+        run: python -m unittest discover -s tests -v
+      - name: release audit
+        run: python tools/audit.py --release
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: build
+        run: python tools/build-release.py
+
+      # A tag that disagrees with VERSION would publish a zip whose own VERSION file says
+      # something else, and every update check after it would compare against the wrong number.
+      - name: tag matches VERSION
+        shell: pwsh
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          if ("v$v" -ne "${{ github.ref_name }}") {
+            throw "tag ${{ github.ref_name }} does not match VERSION $v"
+          }
+
+      - name: publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          $dir = "releases/v$v"
+          # anything below 1.0.0 is a prerelease: it is installable, and the updater counts it
+          $kind = if ($v.StartsWith('0.')) { '--prerelease' } else { '--latest' }
+          gh release create "v$v" --title "dnsroute $v" --generate-notes $kind `
+            "$dir/dnsroute-$v.zip" `
+            "$dir/dnsroute-$v.zip.sha256" `
+            "$dir/VERSION" `
+            "$dir/install.ps1"

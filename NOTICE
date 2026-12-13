@@ -1,0 +1,17 @@
+dnsroute
+=======
+
+This release bundles two pieces of software it did not write. They ship unmodified, and their
+licences are carried beside them.
+
+1. dnscrypt-proxy
+   bin\vendor\dnscrypt-proxy\win64\dnscrypt-proxy.exe
+   bin\vendor\dnscrypt-proxy\win64\LICENSE
+   Copyright (c) 2018-2024 Frank Denis and contributors. ISC licence.
+
+2. Python (the embeddable distribution, version 3.14)
+   bin\vendor\python\
+   Copyright (c) Python Software Foundation. PSF licence, see bin\vendor\python\LICENSE.txt.
+
+Everything else in this folder - the installer, the tray, the scripts, the configuration - is
+part of dnsroute itself.

@@ -1,0 +1,37 @@
+## dnsroute - the resolver that Windows sends blocked names to.
+##
+## Windows itself decides which names land here: a per-name rule in the DNS policy table
+## (NRPT) points those names at 127.0.0.1, and everything else keeps using your ISP
+## resolver exactly as before. So this process only ever sees blocked names, and a
+## problem here can never slow down or break ordinary browsing.
+
+listen_addresses = ['127.0.0.1:53']
+server_names = ['cloudflare']
+
+## IPv4 only: this machine has no working IPv6 route, and an AAAA answer for a blocked
+## name would stall the connection before IPv4 is tried.
+block_ipv6 = true
+ipv4_servers = true
+ipv6_servers = false
+dnscrypt_servers = true
+doh_servers = true
+require_dnssec = false
+require_nolog = false
+require_nofilter = false
+
+cache = true
+cache_size = 4096
+cache_min_ttl = 60
+cache_max_ttl = 86400
+cache_neg_min_ttl = 60
+cache_neg_max_ttl = 600
+
+timeout = 4000
+keepalive = 30
+
+## Query log is off: the watcher reads the Windows DNS client event log instead, so
+## nothing is written per lookup here.
+
+[static]
+  [static.'cloudflare']
+  stamp = 'sdns://AgcAAAAAAAAABzEuMC4wLjEAEmRucy5jbG91ZGZsYXJlLmNvbQovZG5zLXF1ZXJ5'

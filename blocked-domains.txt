@@ -1,0 +1,10 @@
+# dnsroute's list: one domain per line. A '#' starts a comment; blank lines are ignored.
+#
+# A name here is routed through the encrypted resolver - the name itself and every subdomain
+# of it. Nothing is seeded: this file starts empty and fills up two ways.
+#
+#   - the watcher adds a name it caught being blocked, while background.record is on
+#   - `dnsroute.bat learn` adds names from your browser history, when you ask it to
+#
+# With route.scope = all (the default) every name goes through the resolver anyway, and this
+# list is what the tray reports. With route.scope = listed, this list *is* the routing table.

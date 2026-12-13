@@ -1,0 +1,22 @@
+# cmd.exe reads a batch file line by line and a label at the end of a CRLF file; checked out
+# with LF-only endings, `goto :label` can miss. A release built from such a checkout ships a
+# broken installer, so the endings are pinned here rather than trusted to each clone.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# read by python and by GitHub, where CRLF is only noise in a diff
+*.py    text eol=lf
+*.md    text eol=lf
+*.toml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+
+# never touched: the bundled resolver, the embedded interpreter, the release zips
+vendor/** -text
+*.exe  binary
+*.dll  binary
+*.pyd  binary
+*.zip  binary
+*.ico  binary
+*.png  binary
